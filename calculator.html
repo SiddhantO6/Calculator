@@ -259,7 +259,7 @@
       justCalc     = false;
 
       updateDisplay(buildExpression(true));
-      // After choosing operator, next digit replaces display
+      // After choosing operator the  next digit will replace the display
       justCalc = false;
       // Flag so next digit input starts fresh
       const prev = currentInput;
@@ -270,7 +270,7 @@
       window._opJustPressed = true;
     }
 
-    // Patch inputNum to reset on new operand after operator press
+    // Patch inputNum to reset on new operand after operator is pressed
     const _origInputNum = inputNum;
     function inputNum(digit) {
       if (window._opJustPressed) {
@@ -347,7 +347,7 @@
       resultEl.classList.remove('error');
     }
 
-    // ── Computation ────────────────────────────────────────
+    // ── Computation ──
     function compute(a, b, op) {
       switch(op) {
         case '+': return round(a + b);
@@ -382,7 +382,7 @@
       return `${fmtNum(storedValue)} ${sym}`;
     }
 
-    // ── Keyboard support ───────────────────────────────────
+    // ── Keyboard support ─────
     document.addEventListener('keydown', e => {
       if (e.key >= '0' && e.key <= '9') { inputNum(e.key); return; }
       if (e.key === '.') { inputDot(); return; }
