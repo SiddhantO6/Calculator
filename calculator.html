@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@400;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', sans-serif;
+    }
+
+    h1 {
+      color: #c9a84c;
+      font-size: 1rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0.8;
+    }
+
+    .calc {
+      background: #12122a;
+      border: 1px solid #2e2e50;
+      border-radius: 20px;
+      padding: 1.5rem;
+      width: 320px;
+      box-shadow: 0 0 40px rgba(201,168,76,0.1), 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    /* DISPLAY */
+    .display {
+      background: #0d0d1f;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.2rem;
+      text-align: right;
+      border: 1px solid #1e1e3a;
+      min-height: 90px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .display .expression {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.8rem;
+      color: #5a5a80;
+      min-height: 1.2em;
+      word-break: break-all;
+      margin-bottom: 4px;
+    }
+
+    .display .result {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 2.2rem;
+      color: #f0f0ff;
+      word-break: break-all;
+      transition: color 0.15s;
+    }
+
+    .display .result.error {
+      color: #e05c5c;
+      font-size: 1.2rem;
+    }
+
+    /* BUTTONS */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      background: #1e1e3a;
+      border: 1px solid #2a2a48;
+      color: #d0d0f0;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      padding: 0;
+      height: 62px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s, box-shadow 0.12s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:hover {
+      background: #28284a;
+      box-shadow: 0 0 12px rgba(201,168,76,0.08);
+    }
+
+    button:active {
+      transform: scale(0.94);
+      background: #32325a;
+    }
+
+    /* Operator buttons */
+    button.op {
+      background: #1e2a40;
+      color: #c9a84c;
+      border-color: #2a3a56;
+    }
+    button.op:hover { background: #253450; }
+
+    /* Equals */
+    button.eq {
+      background: #c9a84c;
+      color: #0d0d1f;
+      border-color: #c9a84c;
+      font-size: 1.4rem;
+    }
+    button.eq:hover { background: #d4b45c; box-shadow: 0 0 20px rgba(201,168,76,0.3); }
+    button.eq:active { background: #b89840; }
+
+    /* Clear / backspace */
+    button.clear {
+      background: #2a1e1e;
+      color: #e07070;
+      border-color: #3a2a2a;
+    }
+    button.clear:hover { background: #381e1e; }
+
+    /* Zero spans 2 cols */
+    button.zero { grid-column: span 2; }
+
+    /* Decimal */
+    button.dot { color: #c9a84c; }
+
+    footer {
+      margin-top: 1.2rem;
+      font-size: 0.72rem;
+      color: #3a3a60;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Calculator</h1>
+
+  <div class="calc">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button class="clear" onclick="clearAll()">AC</button>
+      <button class="clear" onclick="toggleSign()">+/−</button>
+      <button class="op"    onclick="inputPercent()">%</button>
+      <button class="op"    onclick="inputOp('/')">÷</button>
+
+      <!-- Row 2 -->
+      <button onclick="inputNum('7')">7</button>
+      <button onclick="inputNum('8')">8</button>
+      <button onclick="inputNum('9')">9</button>
+      <button class="op" onclick="inputOp('*')">×</button>
+
+      <!-- Row 3 -->
+      <button onclick="inputNum('4')">4</button>
+      <button onclick="inputNum('5')">5</button>
+      <button onclick="inputNum('6')">6</button>
+      <button class="op" onclick="inputOp('-')">−</button>
+
+      <!-- Row 4 -->
+      <button onclick="inputNum('1')">1</button>
+      <button onclick="inputNum('2')">2</button>
+      <button onclick="inputNum('3')">3</button>
+      <button class="op" onclick="inputOp('+')">+</button>
+
+      <!-- Row 5 -->
+      <button class="clear" onclick="backspace()">⌫</button>
+      <button class="zero" onclick="inputNum('0')">0</button>
+      <button class="dot" onclick="inputDot()">.</button>
+      <button class="eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+
+  <footer>Built with HTML · CSS · JavaScript</footer>
+
+  <script>
+    // ── State ──────────────────────────────────────────────
+    let currentInput = '0';   // what's shown on screen
+    let storedValue  = null;  // first operand
+    let operator     = null;  // pending operator
+    let justCalc     = false; // did we just press =?
+
+    const resultEl    = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+
+    // ── Helpers ────────────────────────────────────────────
+    function updateDisplay(expr = '') {
+      // Prevent overflow: shorten if too long
+      let display = currentInput;
+      if (display.length > 12) {
+        const num = parseFloat(display);
+        display = isNaN(num) ? display : num.toPrecision(8).replace(/\.?0+$/, '');
+      }
+      resultEl.textContent = display;
+      resultEl.classList.remove('error');
+      expressionEl.textContent = expr;
+    }
+
+    function showError(msg) {
+      resultEl.textContent = msg;
+      resultEl.classList.add('error');
+      expressionEl.textContent = '';
+    }
+
+    // ── Input handlers ─────────────────────────────────────
+    function inputNum(digit) {
+      if (justCalc) {
+        // Start fresh after = press
+        currentInput = digit;
+        storedValue  = null;
+        operator     = null;
+        justCalc     = false;
+      } else if (currentInput === '0') {
+        currentInput = digit;
+      } else if (currentInput.length < 15) {
+        currentInput += digit;
+      }
+      updateDisplay(buildExpression());
+    }
+
+    function inputDot() {
+      if (justCalc) { currentInput = '0.'; justCalc = false; updateDisplay(); return; }
+      if (!currentInput.includes('.')) currentInput += '.';
+      updateDisplay(buildExpression());
+    }
+
+    function inputOp(op) {
+      justCalc = false;
+
+      // If there's already a pending op, chain it
+      if (operator !== null && storedValue !== null) {
+        const res = compute(parseFloat(storedValue), parseFloat(currentInput), operator);
+        if (res === null) return;
+        storedValue  = String(res);
+        currentInput = String(res);
+      } else {
+        storedValue = currentInput;
+      }
+
+      operator     = op;
+      justCalc     = false;
+
+      updateDisplay(buildExpression(true));
+      // After choosing operator, next digit replaces display
+      justCalc = false;
+      // Flag so next digit input starts fresh
+      const prev = currentInput;
+      inputNum._waitingForOperand = true;
+
+      // Override: next inputNum should start fresh
+      const originalInput = inputNum;
+      window._opJustPressed = true;
+    }
+
+    // Patch inputNum to reset on new operand after operator press
+    const _origInputNum = inputNum;
+    function inputNum(digit) {
+      if (window._opJustPressed) {
+        currentInput = digit;
+        window._opJustPressed = false;
+        updateDisplay(buildExpression());
+        return;
+      }
+      if (justCalc) {
+        currentInput = digit;
+        storedValue  = null;
+        operator     = null;
+        justCalc     = false;
+      } else if (currentInput === '0') {
+        currentInput = digit;
+      } else if (currentInput.length < 15) {
+        currentInput += digit;
+      }
+      updateDisplay(buildExpression());
+    }
+
+    function inputPercent() {
+      currentInput = String(parseFloat(currentInput) / 100);
+      updateDisplay(buildExpression());
+    }
+
+    function toggleSign() {
+      if (currentInput !== '0') {
+        currentInput = currentInput.startsWith('-')
+          ? currentInput.slice(1)
+          : '-' + currentInput;
+        updateDisplay(buildExpression());
+      }
+    }
+
+    function backspace() {
+      if (justCalc) { clearAll(); return; }
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '0';
+      }
+      updateDisplay(buildExpression());
+    }
+
+    function clearAll() {
+      currentInput = '0';
+      storedValue  = null;
+      operator     = null;
+      justCalc     = false;
+      window._opJustPressed = false;
+      resultEl.classList.remove('error');
+      updateDisplay('');
+    }
+
+    function calculate() {
+      if (operator === null || storedValue === null) return;
+
+      const a = parseFloat(storedValue);
+      const b = parseFloat(currentInput);
+      const expr = `${fmtNum(a)} ${opSymbol(operator)} ${fmtNum(b)} =`;
+
+      const res = compute(a, b, operator);
+      if (res === null) { showError('Error'); return; }
+
+      expressionEl.textContent = expr;
+      currentInput = String(res);
+      storedValue  = null;
+      operator     = null;
+      justCalc     = true;
+      window._opJustPressed = false;
+
+      resultEl.textContent = fmtNum(res);
+      resultEl.classList.remove('error');
+    }
+
+    // ── Computation ────────────────────────────────────────
+    function compute(a, b, op) {
+      switch(op) {
+        case '+': return round(a + b);
+        case '-': return round(a - b);
+        case '*': return round(a * b);
+        case '/':
+          if (b === 0) { showError('÷ by zero'); return null; }
+          return round(a / b);
+        default: return b;
+      }
+    }
+
+    function round(n) {
+      return parseFloat(n.toPrecision(12));
+    }
+
+    function fmtNum(n) {
+      const s = String(n);
+      return s.length > 10 ? parseFloat(n.toPrecision(6)).toString() : s;
+    }
+
+    function opSymbol(op) {
+      return { '+': '+', '-': '−', '*': '×', '/': '÷' }[op] || op;
+    }
+
+    function buildExpression(opJustPressed = false) {
+      if (!operator) return '';
+      const sym = opSymbol(operator);
+      if (opJustPressed || window._opJustPressed) {
+        return `${fmtNum(storedValue)} ${sym}`;
+      }
+      return `${fmtNum(storedValue)} ${sym}`;
+    }
+
+    // ── Keyboard support ───────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') { inputNum(e.key); return; }
+      if (e.key === '.') { inputDot(); return; }
+      if (e.key === '+') { inputOp('+'); return; }
+      if (e.key === '-') { inputOp('-'); return; }
+      if (e.key === '*') { inputOp('*'); return; }
+      if (e.key === '/') { e.preventDefault(); inputOp('/'); return; }
+      if (e.key === 'Enter' || e.key === '=') { calculate(); return; }
+      if (e.key === 'Backspace') { backspace(); return; }
+      if (e.key === 'Escape') { clearAll(); return; }
+      if (e.key === '%') { inputPercent(); return; }
+    });
+
+    // Init
+    updateDisplay('');
+  </script>
+</body>
+</html>
